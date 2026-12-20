@@ -55,3 +55,10 @@ body:before{content:"";position:fixed;inset:0;background:linear-gradient(135deg,
 .start-recommended{border-top:1px solid #d5e0eb;margin-top:15px;padding:0 0 12px}.start-recommended .start-heading{margin:15px 4px 8px}.start-recommended button{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:6px;background:transparent;text-align:left;color:#243c56;cursor:pointer}.recommend-icon{width:31px;height:31px;border-radius:7px;background:#dceafa;display:grid;place-items:center;color:#1769b7}.start-recommended b,.start-recommended small{display:block;font-size:10px}.start-recommended small{margin-top:4px;color:#7b8da2}
 .start-footer{height:58px;margin:0 -28px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;background:#d8e5f2bf;border-radius:0 0 12px 12px}.start-user{display:flex;align-items:center;gap:10px;font-size:11px;color:#2a4059}.start-footer button{border:0;background:transparent;color:#31516f;font-size:18px;cursor:pointer}
 @media(max-width:650px){.main{padding:0 10px}.view{margin:20px auto;padding:20px 16px}.dock{gap:3px;padding:5px}.dock-app{width:34px;height:36px}.task-search{min-width:38px;width:38px;justify-content:center;padding:0}.task-search span{display:none}.task-tray{gap:5px;padding:0 5px}.start-menu{bottom:65px;padding:17px 17px 0}.start-footer{margin:0 -17px;padding:0 17px}}
+
+/* Local hosting instructions */
+.settings-panel pre{overflow-x:auto;margin:9px 0 10px;padding:14px 16px;border:1px solid #d5e1ee;border-radius:8px;background:#e8f0f8;color:#173653;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.settings-panel code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.95em}
+.settings-panel a{color:#176cc2;text-decoration:none;font-size:12px;font-weight:650}
+.settings-panel a:hover{text-decoration:underline}
+.settings-panel .copy-command{margin:0 0 15px;min-height:32px}
