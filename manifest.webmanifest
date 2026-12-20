@@ -1,0 +1,17 @@
+{
+  "name": "ChatGPTOS",
+  "short_name": "ChatGPTOS",
+  "description": "Your personal AI desktop workspace",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10182b",
+  "theme_color": "#10182b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
