@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>ChatGPTOS</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="desktop">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="ChatGPTOS home"><span class="brand-mark">✳</span><span>ChatGPT<span class="muted">OS</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav active" data-view="home"><span>⌂</span> Home</button>
+      <button class="nav" data-view="assistant"><span>✳</span> AI Assistant</button>
+      <button class="nav" data-view="news"><span>◉</span> Discover</button>
+      <button class="nav" data-view="notes"><span>▤</span> Notes</button>
+      <button class="nav" data-view="tasks"><span>✓</span> Tasks</button>
+      <div class="sidebar-bottom">
+        <button class="nav" data-view="settings"><span>⚙</span> Settings</button>
+        <div class="profile"><div class="avatar">U</div><div><b>Your workspace</b><small>Personal edition</small></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b id="pageName">Home</b></div><div class="top-actions"><span class="online-dot"></span><span>System ready</span><button class="icon-btn" id="settingsShortcut" title="Settings">⚙</button></div></header>
+      <section class="view" id="homeView">
+        <div class="welcome"><div><div class="eyebrow" id="todayLabel">YOUR PERSONAL WORKSPACE</div><h1>Good day. <span class="muted">What’s on your mind?</span></h1><p>Your ideas, tools, and AI assistant — all in one place.</p></div><div class="date-card"><div id="clock">--:--</div><div id="dateText">Loading date…</div></div></div>
+        <div class="quick-grid">
+          <button class="quick-card ai-card" data-view="assistant"><div class="quick-icon">✳</div><div><b>AI Assistant</b><small>Ask anything. Get things done.</small></div><span class="arrow">↗</span></button>
+          <button class="quick-card" data-view="news"><div class="quick-icon">◉</div><div><b>Discover</b><small>Explore what’s happening.</small></div><span class="arrow">↗</span></button>
+          <button class="quick-card" data-view="notes"><div class="quick-icon">▤</div><div><b>Quick notes</b><small>Capture an idea before it’s gone.</small></div><span class="arrow">↗</span></button>
+          <button class="quick-card" data-view="tasks"><div class="quick-icon">✓</div><div><b>My tasks</b><small>Keep your day moving.</small></div><span class="arrow">↗</span></button>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">YOUR DAY</div><h2>At a glance</h2></div></div>
+        <div class="overview-grid"><article class="panel"><div class="panel-head"><b>Tasks</b><button class="text-btn" data-view="tasks">View all ↗</button></div><div id="homeTasks" class="empty">No tasks yet. Add one when you’re ready.</div></article><article class="panel"><div class="panel-head"><b>Recent notes</b><button class="text-btn" data-view="notes">Open notes ↗</button></div><div id="homeNotes" class="empty">Your saved notes will show up here.</div></article></div>
+      </section>
+      <section class="view hidden" id="assistantView"><div class="page-intro"><div class="eyebrow">YOUR AI WORKSPACE</div><h1>AI Assistant</h1><p>Think, write, learn, plan, and build with your own API connection.</p></div><div class="chat-shell"><div class="chat-head"><div class="assistant-avatar">✳</div><div><b>ChatGPTOS Assistant</b><small id="connectionStatus">Set your API key in Settings to connect</small></div><button class="text-btn push" data-view="settings">Configure API ↗</button></div><div id="chatMessages" class="chat-messages"><div class="message assistant"><div class="bubble">Hello! I’m your ChatGPTOS assistant. What would you like to work on?</div></div></div><form id="chatForm" class="chat-form"><textarea id="chatInput" rows="1" placeholder="Message your assistant…" aria-label="Message your assistant"></textarea><button class="send-btn" type="submit" aria-label="Send message">↑</button></form><div class="chat-foot">Your API key stays in this browser’s local storage. Avoid using this on shared devices.</div></div></section>
+      <section class="view hidden" id="newsView"><div class="page-intro"><div class="eyebrow">THE WORLD, IN ONE PLACE</div><h1>Discover</h1><p>Fresh stories from the Hacker News community.</p></div><div class="panel"><div class="panel-head"><b>Top stories</b><button class="text-btn" id="refreshNews">↻ Refresh</button></div><div id="newsList" class="news-list"><div class="empty">Loading stories…</div></div></div></section>
+      <section class="view hidden" id="notesView"><div class="page-intro"><div class="eyebrow">YOUR IDEAS</div><h1>Notes</h1><p>A simple space to capture what matters.</p></div><div class="panel"><form id="noteForm" class="add-row"><input id="noteInput" placeholder="Write a new note…" maxlength="500" aria-label="New note"><button class="primary-btn">Add note</button></form><div id="notesList" class="item-list"></div></div></section>
+      <section class="view hidden" id="tasksView"><div class="page-intro"><div class="eyebrow">STAY ON TRACK</div><h1>Tasks</h1><p>Small steps make big things happen.</p></div><div class="panel"><form id="taskForm" class="add-row"><input id="taskInput" placeholder="What needs to get done?" maxlength="180" aria-label="New task"><button class="primary-btn">Add task</button></form><div id="tasksList" class="item-list"></div></div></section>
+      <section class="view hidden" id="settingsView"><div class="page-intro"><div class="eyebrow">MAKE IT YOURS</div><h1>Settings</h1><p>Connect your AI provider and personalize your workspace.</p></div><div class="panel settings-panel"><h3>AI connection</h3><p class="subtle">Connect using an OpenAI API key. API usage may incur charges from your provider.</p><label for="apiKey">OpenAI API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-…" spellcheck="false"><label for="modelSelect">Model</label><select id="modelSelect"><option value="gpt-4.1-mini">GPT-4.1 mini</option><option value="gpt-4.1">GPT-4.1</option><option value="gpt-4o-mini">GPT-4o mini</option></select><div class="settings-actions"><button class="primary-btn" id="saveSettings">Save connection</button><button class="secondary-btn" id="clearKey">Remove key</button><span id="settingsFeedback" class="subtle"></span></div><div class="notice">This is a browser-only personal project. The key is saved on this device and sent directly to the OpenAI API when you chat. Do not publish your key or use this setup on a shared computer. For a public multi-user deployment, add a secure backend.</div></div><div class="panel about-panel"><h3>About ChatGPTOS</h3><p class="subtle">A lightweight, Apple-inspired web desktop built for your browser and Chromebook. Notes and tasks are stored locally on this device.</p><span class="version">CHATGPTOS · PERSONAL EDITION</span></div></section>
+      <footer>ChatGPTOS <span>·</span> Made for your ideas.</footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
