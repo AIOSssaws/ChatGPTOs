@@ -38,6 +38,7 @@ startMenu.querySelectorAll("[data-view]").forEach(button=>button.addEventListene
 document.addEventListener("click",event=>{if(!startMenu.contains(event.target)&&!startButton.contains(event.target)&&!document.querySelector("#taskSearch").contains(event.target))toggleStart(false)});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")toggleStart(false)});
 document.querySelector("#startSearch").addEventListener("input",event=>{const q=event.target.value.toLowerCase();startMenu.querySelectorAll(".start-app-grid button").forEach(button=>button.hidden=!button.textContent.toLowerCase().includes(q));});
+document.querySelector("#showAllApps").addEventListener("click",()=>{const search=document.querySelector("#startSearch");search.value="";startMenu.querySelectorAll(".start-app-grid button").forEach(button=>button.hidden=false);search.focus()});
 function updateTaskClock(){const d=new Date();document.querySelector("#taskClock").textContent=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
 updateTaskClock();setInterval(updateTaskClock,15000);
 
