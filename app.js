@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("chatgptos_"+k))??d}catch{return d}},set(k,v){localStorage.setItem("chatgptos_"+k,JSON.stringify(v))}};
 let notes=store.get("notes",[]),tasks=store.get("tasks",[]),history=[];
-const names={home:"Home",assistant:"AI Assistant",news:"Discover",notes:"Notes",tasks:"Tasks",settings:"Settings"};
+const names={home:"Home",assistant:"AI Assistant",news:"Discover",notes:"Notes",tasks:"Tasks",settings:"Settings",local:"Run locally"};
 function show(view){$$(".view").forEach(v=>v.classList.add("hidden"));$("#"+view+"View").classList.remove("hidden");$$(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===view));$("#pageName").textContent=names[view];if(view==="news"&&!$("#newsList").dataset.loaded)loadNews();if(view==="settings")loadApiSettings();render()}
 $$("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));$("#settingsShortcut").onclick=()=>show("settings");
 function tick(){const d=new Date();$("#clock").textContent=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});$("#dateText").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});$("#todayLabel").textContent=d.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}).toUpperCase()}tick();setInterval(tick,15000);
@@ -39,3 +39,6 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape")toggleStart(
 document.querySelector("#startSearch").addEventListener("input",event=>{const q=event.target.value.toLowerCase();startMenu.querySelectorAll(".start-app-grid button").forEach(button=>button.hidden=!button.textContent.toLowerCase().includes(q));});
 function updateTaskClock(){const d=new Date();document.querySelector("#taskClock").textContent=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
 updateTaskClock();setInterval(updateTaskClock,15000);
+
+// Local hosting guide: copy the platform-specific server command.
+document.querySelectorAll(".copy-command").forEach(button=>button.addEventListener("click",async()=>{const original=button.textContent;try{await navigator.clipboard.writeText(button.dataset.copy);button.textContent="Copied!";}catch{button.textContent="Copy unavailable — select the command above";}setTimeout(()=>button.textContent=original,2200);}));
