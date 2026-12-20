@@ -1,69 +1,103 @@
 # ChatGPTOS
 
-A cross-platform AI desktop workspace. Use it in a browser on ChromeOS, Windows, and Linux, or package it as a desktop app for Windows and Linux.
+A cross-platform AI desktop workspace with a Windows-inspired interface. Run it locally in a browser on ChromeOS, Windows, or Linux, or package it as a desktop app.
 
-## Supported platforms
+## Run locally in your browser
 
-| Platform | How to run |
-| --- | --- |
-| ChromeOS / Chromebook | Open the hosted site in Chrome, or serve locally with Python |
-| Windows 10/11 | Use Chrome, Edge, Firefox, or install the Windows desktop package |
-| Linux | Use Chrome, Firefox, or install the Linux AppImage/deb package |
-| macOS | Use Safari, Chrome, or Firefox |
+You need the project files and Python 3. No npm install or build step is needed for the browser version.
 
-## Browser version
+### 1. Get the project
 
-No build tools are required for the browser version. Download/clone the repository and serve the folder:
+Clone it with Git:
 
 ```bash
 git clone https://github.com/AIOSssaws/ChatGPTOs.git
 cd ChatGPTOs
+```
+
+Or use **Code → Download ZIP** on GitHub, extract the ZIP, and open a terminal in the extracted `ChatGPTOs` folder.
+
+### 2. Start the local server
+
+**ChromeOS / Chromebook**
+
+1. Open **Settings → Developers → Linux development environment** and turn it on if it is not already enabled.
+2. Open the **Terminal** app.
+3. If you cloned the project into your Linux home folder, run:
+
+```bash
+cd ~/ChatGPTOs
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 in Chrome, Edge, Firefox, or Safari. On ChromeOS, this works in Chrome and can be installed as a browser app when the browser offers the install option.
+**Windows 10/11 (PowerShell or Command Prompt)**
 
-## Windows and Linux desktop app
+Open a terminal in the folder containing `index.html`, then run:
+
+```powershell
+py -m http.server 8000
+```
+
+If `py` is not recognized, try `python -m http.server 8000`. If you cloned the repository from a different folder, first use `cd` to move into that folder.
+
+**Linux**
+
+Open a terminal in the project folder and run:
+
+```bash
+python3 -m http.server 8000
+```
+
+### 3. Open ChatGPTOS
+
+Keep the terminal window open. In Chrome, Edge, Firefox, or another modern browser, visit:
+
+**http://localhost:8000**
+
+The app is being served by your own computer; `localhost` means this device. To stop the server, return to the terminal and press **Ctrl+C**. If port 8000 is already in use, start the server with port 8001 instead and visit `http://localhost:8001`.
+
+### Quick reference
+
+| Platform | Start command | Browser address |
+| --- | --- | --- |
+| ChromeOS / Chromebook | `python3 -m http.server 8000` | `http://localhost:8000` |
+| Windows | `py -m http.server 8000` | `http://localhost:8000` |
+| Linux | `python3 -m http.server 8000` | `http://localhost:8000` |
+
+Run the command from inside the project folder (the folder containing `index.html`).
+
+## Optional: desktop app
 
 The Electron wrapper packages the same web app as a desktop application.
 
-Requirements to build: Node.js 20 or newer and npm.
+Requirements: Node.js 20 or newer and npm.
+
+Install dependencies and run the desktop app:
 
 ```bash
 npm install
-```
-
-Run in development:
-
-```bash
 npm start
 ```
 
-Build packages for the current operating system:
-
-```bash
-npm run build
-```
-
-Build Windows installers (run on Windows):
+Build a Windows installer (run on Windows):
 
 ```bash
 npm run build:win
 ```
 
-Build Linux AppImage and Debian package (run on Linux):
+Build Linux AppImage and Debian packages (run on Linux):
 
 ```bash
 npm run build:linux
 ```
 
-Build outputs are placed in `dist/`. Windows and Linux builds are best produced on their respective operating systems or matching CI runners.
+Build outputs are placed in `dist/`. Windows and Linux builds are best produced on their respective operating systems or matching CI runners. These are build commands, not required for browser localhost use.
 
 ## AI provider setup
 
 Open **Settings** and select a provider preset or **Custom OpenAI-compatible API**. Enter the API base URL, API key (if required), and model ID. ChatGPTOS supports providers that expose the OpenAI-compatible `/chat/completions` endpoint. Not every provider API is compatible.
 
-API usage may cost money. The browser build stores credentials in local storage; the Electron build uses the same client-side storage. Do not use this configuration on shared computers or publish API keys. For a public multi-user deployment, implement a secure backend and keep provider keys server-side.
+API usage may cost money. The browser build stores credentials in local storage. Do not use this configuration on shared computers or publish API keys. For a public multi-user deployment, implement a secure backend and keep provider keys server-side.
 
 Some providers block direct browser/Electron renderer requests with CORS or other access policies. If a provider blocks requests, use a secure backend proxy rather than disabling browser security.
 
@@ -73,9 +107,9 @@ The service worker caches the app shell for repeat visits where supported. AI ch
 
 ## Project files
 
-- `index.html` — app interface
+- `index.html` — app interface and in-app local hosting guide
 - `styles.css` — responsive styling
-- `app.js` — navigation, notes, tasks, news, and AI API integration
+- `app.js` — navigation, notes, tasks, news, AI API integration, and command-copy controls
 - `electron-main.cjs` — desktop app entry point
 - `manifest.webmanifest` and `service-worker.js` — installable web app support
 - `package.json` — desktop packaging scripts
