@@ -25,3 +25,8 @@ body{background:radial-gradient(ellipse at 18% 16%,#12518a 0,transparent 32%),ra
 .dock-app:hover{transform:translateY(-5px) scale(1.08);background:#ffffff30}.dock-divider{height:30px;width:1px;background:#ffffff35;margin:0 3px}
 footer{display:none}
 @media(max-width:650px){.view{margin:20px 0;padding:18px}.dock{bottom:9px;gap:5px;padding:7px 9px}.dock-app{width:36px;height:36px;font-size:17px}}
+
+/* Cross-browser fallbacks */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sidebar,.view,.dock{background:rgba(12,24,43,.97)}}
+.sidebar,.view,.dock{-webkit-backdrop-filter:blur(24px)}
+input,textarea,select,button{font-family:inherit}
