@@ -1,55 +1,84 @@
 # ChatGPTOS
 
-A lightweight, Apple-inspired browser desktop for Chromebook and other devices.
+A cross-platform AI desktop workspace. Use it in a browser on ChromeOS, Windows, and Linux, or package it as a desktop app for Windows and Linux.
 
-## Features
+## Supported platforms
 
-- Minimal desktop-style workspace and app navigation
-- AI assistant connected to the OpenAI API using your own API key
-- Discover page with live Hacker News top stories
-- Local notes and task lists
-- Responsive layout for desktop and mobile screens
-- No build step or package installation required
+| Platform | How to run |
+| --- | --- |
+| ChromeOS / Chromebook | Open the hosted site in Chrome, or serve locally with Python |
+| Windows 10/11 | Use Chrome, Edge, Firefox, or install the Windows desktop package |
+| Linux | Use Chrome, Firefox, or install the Linux AppImage/deb package |
+| macOS | Use Safari, Chrome, or Firefox |
 
-## Run on your Chromebook
+## Browser version
 
-1. Open the repository in GitHub.
-2. Download the repository ZIP, or clone it in the Chromebook Linux terminal:
-   ```bash
-   git clone https://github.com/AIOSssaws/ChatGPTOs.git
-   cd ChatGPTOs
-   ```
-3. Open `index.html` in Chrome. You can also serve it locally:
-   ```bash
-   python3 -m http.server 8000
-   ```
-4. Visit `http://localhost:8000`.
+No build tools are required for the browser version. Download/clone the repository and serve the folder:
 
-## Connect the AI assistant
+```bash
+git clone https://github.com/AIOSssaws/ChatGPTOs.git
+cd ChatGPTOs
+python3 -m http.server 8000
+```
 
-1. Create an API key in your OpenAI developer account.
-2. In ChatGPTOS, open **Settings**.
-3. Paste your key and save the connection.
-4. Open **AI Assistant** and start chatting.
+Open http://localhost:8000 in Chrome, Edge, Firefox, or Safari. On ChromeOS, this works in Chrome and can be installed as a browser app when the browser offers the install option.
 
-API usage may incur charges. The key is stored in this browser's local storage and sent directly from the browser to the OpenAI API. This is intended for personal local use, not a public multi-user deployment. Anyone with access to the browser profile may be able to access the stored key. For a public app, move API requests to a secure server and keep the key there.
+## Windows and Linux desktop app
 
-## Publish with GitHub Pages
+The Electron wrapper packages the same web app as a desktop application.
 
-1. Open **Settings → Pages** in the repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select `main` and `/ (root)`, then save.
-4. Wait for GitHub Pages to publish the site. The URL will appear in the Pages section.
+Requirements to build: Node.js 20 or newer and npm.
 
-## Storage and privacy
+```bash
+npm install
+```
 
-Notes, tasks, and settings are saved in the browser's local storage on the device. They are not synced between devices. The Discover page retrieves public story data from the Hacker News Firebase API.
+Run in development:
+
+```bash
+npm start
+```
+
+Build packages for the current operating system:
+
+```bash
+npm run build
+```
+
+Build Windows installers (run on Windows):
+
+```bash
+npm run build:win
+```
+
+Build Linux AppImage and Debian package (run on Linux):
+
+```bash
+npm run build:linux
+```
+
+Build outputs are placed in `dist/`. Windows and Linux builds are best produced on their respective operating systems or matching CI runners.
+
+## AI provider setup
+
+Open **Settings** and select a provider preset or **Custom OpenAI-compatible API**. Enter the API base URL, API key (if required), and model ID. ChatGPTOS supports providers that expose the OpenAI-compatible `/chat/completions` endpoint. Not every provider API is compatible.
+
+API usage may cost money. The browser build stores credentials in local storage; the Electron build uses the same client-side storage. Do not use this configuration on shared computers or publish API keys. For a public multi-user deployment, implement a secure backend and keep provider keys server-side.
+
+Some providers block direct browser/Electron renderer requests with CORS or other access policies. If a provider blocks requests, use a secure backend proxy rather than disabling browser security.
+
+## Offline behavior
+
+The service worker caches the app shell for repeat visits where supported. AI chat and live Discover stories require an internet connection. Notes and tasks are stored locally in the app/browser profile and are not automatically synced between devices.
 
 ## Project files
 
-- `index.html` — app structure
-- `styles.css` — responsive interface
-- `app.js` — navigation, local data, news, and AI API integration
+- `index.html` — app interface
+- `styles.css` — responsive styling
+- `app.js` — navigation, notes, tasks, news, and AI API integration
+- `electron-main.cjs` — desktop app entry point
+- `manifest.webmanifest` and `service-worker.js` — installable web app support
+- `package.json` — desktop packaging scripts
 
 ## License
 
