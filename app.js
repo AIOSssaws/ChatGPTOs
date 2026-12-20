@@ -25,3 +25,17 @@ render();
 // Desktop launcher: the taskbar and sidebar open the same app windows.
 document.querySelectorAll(".dock [data-view]").forEach(button=>button.addEventListener("click",()=>show(button.dataset.view)));
 document.querySelectorAll(".view").forEach(panel=>{panel.setAttribute("role","region");panel.setAttribute("aria-label",panel.id.replace("View","")+" window");});
+
+/* Windows 11 Start menu behavior */
+const startMenu=document.querySelector("#startMenu");
+const startButton=document.querySelector("#startButton");
+function toggleStart(force){const open=typeof force==="boolean"?force:startMenu.classList.contains("hidden");startMenu.classList.toggle("hidden",!open);if(open)document.querySelector("#startSearch").focus();}
+startButton.addEventListener("click",()=>toggleStart());
+document.querySelector("#taskSearch").addEventListener("click",()=>toggleStart(true));
+document.querySelector("#startSettings").addEventListener("click",()=>{toggleStart(false);show("settings")});
+startMenu.querySelectorAll("[data-view]").forEach(button=>button.addEventListener("click",()=>{toggleStart(false);show(button.dataset.view)}));
+document.addEventListener("click",event=>{if(!startMenu.contains(event.target)&&!startButton.contains(event.target)&&!document.querySelector("#taskSearch").contains(event.target))toggleStart(false)});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")toggleStart(false)});
+document.querySelector("#startSearch").addEventListener("input",event=>{const q=event.target.value.toLowerCase();startMenu.querySelectorAll(".start-app-grid button").forEach(button=>button.hidden=!button.textContent.toLowerCase().includes(q));});
+function updateTaskClock(){const d=new Date();document.querySelector("#taskClock").textContent=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+updateTaskClock();setInterval(updateTaskClock,15000);
