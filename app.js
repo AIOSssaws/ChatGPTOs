@@ -58,4 +58,3 @@ $("#browserReload").onclick=()=>{const frame=$("#browserFrame");try{frame.conten
 
 
 /* Startup splash: always dismiss, even if storage or animation APIs are unavailable. */
-(()=>{const splash=document.getElementById("bootScreen");if(!splash)return;const dismiss=()=>{splash.classList.add("boot-done");window.setTimeout(()=>splash.remove(),550)};window.addEventListener("load",()=>window.setTimeout(dismiss,1050),{once:true});window.setTimeout(dismiss,3500)})();
