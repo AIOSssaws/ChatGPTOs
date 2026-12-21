@@ -46,15 +46,48 @@ updateTaskClock();setInterval(updateTaskClock,15000);
 document.querySelectorAll(".copy-command").forEach(button=>button.addEventListener("click",async()=>{const original=button.textContent;try{await navigator.clipboard.writeText(button.dataset.copy);button.textContent="Copied!";}catch{button.textContent="Copy unavailable — select the command above";}setTimeout(()=>button.textContent=original,2200);}));
 
 
-/* Browser workspace: embedded browsing where allowed, external tab fallback everywhere. */
+/* Browser workspace: reliable URL/search navigation with external-tab fallback. */
 const browserHistory=[];let browserIndex=-1;
-function resolveBrowserAddress(value){const raw=String(value||"").trim();if(!raw)return "https://www.google.com";if(raw.startsWith("https://")||raw.startsWith("http://"))return raw;if(raw.startsWith("localhost")||raw.startsWith("127.0.0.1"))return "http://"+raw;if(!raw.includes(" ")&&raw.includes("."))return "https://"+raw;return "https://www.google.com/search?q="+encodeURIComponent(raw)}
-function navigateBrowser(value,add=true){const url=resolveBrowserAddress(value);try{const parsed=new URL(url);if(!["http:","https:"].includes(parsed.protocol))throw Error("Only web addresses are supported.");$("#browserAddress").value=parsed.href;$("#browserFrame").src=parsed.href;$("#browserHint").textContent="Loading "+parsed.hostname+". If this website blocks embedding, choose Open in new tab.";if(add){browserHistory.splice(browserIndex+1);browserHistory.push(parsed.href);browserIndex=browserHistory.length-1}}catch(e){$("#browserHint").textContent=e.message}}
-$("#browserForm").onsubmit=e=>{e.preventDefault();navigateBrowser($("#browserAddress").value)};
-$("#browserExternal").onclick=()=>{const url=resolveBrowserAddress($("#browserAddress").value);window.open(url,"_blank","noopener,noreferrer")};
+function resolveBrowserAddress(value){
+ const raw=String(value||"").trim();
+ if(!raw)return "https://www.google.com/";
+ if(/^https?:\/\//i.test(raw))return raw;
+ if(/^(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(raw))return "http://"+raw;
+ if(/^[\w-]+(\.[\w-]+)+(\/.*)?$/.test(raw))return "https://"+raw;
+ return "https://www.google.com/search?q="+encodeURIComponent(raw);
+}
+function updateBrowserButtons(){
+ $("#browserBack").disabled=browserIndex<=0;
+ $("#browserForward").disabled=browserIndex>=browserHistory.length-1;
+}
+function navigateBrowser(value,add=true){
+ try{
+  const url=new URL(resolveBrowserAddress(value));
+  if(!["http:","https:"].includes(url.protocol))throw new Error("Only HTTP and HTTPS websites are supported.");
+  $("#browserAddress").value=url.href;
+  $("#browserFrame").src=url.href;
+  $("#browserHint").textContent="Trying to display "+url.hostname+" here. If it stays blank or says it refused to connect, use Open in new tab.";
+  if(add){
+   if(browserHistory[browserIndex]!==url.href){
+    browserHistory.splice(browserIndex+1);
+    browserHistory.push(url.href);
+    browserIndex=browserHistory.length-1;
+   }
+  }
+  updateBrowserButtons();
+ }catch(error){$("#browserHint").textContent=error.message||"That address is not valid."}
+}
+$("#browserForm").onsubmit=event=>{event.preventDefault();navigateBrowser($("#browserAddress").value)};
+$("#browserExternal").onclick=()=>{
+ const url=resolveBrowserAddress($("#browserAddress").value);
+ const opened=window.open(url,"_blank");
+ if(!opened)$("#browserHint").textContent="Your browser blocked the new tab. Allow pop-ups for this ChatGPTOS site, then try again.";
+ else $("#browserHint").textContent="Opened "+new URL(url).hostname+" in a new browser tab.";
+};
 $("#browserBack").onclick=()=>{if(browserIndex>0){browserIndex--;navigateBrowser(browserHistory[browserIndex],false)}};
 $("#browserForward").onclick=()=>{if(browserIndex<browserHistory.length-1){browserIndex++;navigateBrowser(browserHistory[browserIndex],false)}};
 $("#browserReload").onclick=()=>{const frame=$("#browserFrame");try{frame.contentWindow.location.reload()}catch{frame.src=frame.src}};
-
+$("#browserAddress").addEventListener("keydown",event=>{if(event.key==="Escape")event.target.blur()});
+navigateBrowser($("#browserAddress").value||"https://www.google.com",true);
 
 /* Startup splash: always dismiss, even if storage or animation APIs are unavailable. */
