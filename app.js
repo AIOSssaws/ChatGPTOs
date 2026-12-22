@@ -52,23 +52,32 @@ async function loadLocalModel(){
       const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2");
       env.allowLocalModels=false;
       env.useBrowserCache=true;
-      const device=navigator.gpu?"webgpu":"wasm";
-      localDevice=device==="webgpu"?"WebGPU":"WebAssembly CPU";
-      setModelProgress("Preparing "+localDevice+" runtime and downloading model files if needed…",5);
-      localGenerator=await pipeline("text-generation",localModelName,{
-        device,
-        dtype:"q4",
-        progress_callback:(event)=>{
-          if(event.status==="progress"){
-            const pct=event.progress??0;
-            setModelProgress("Downloading "+(event.file||"model file")+" · "+Math.round(pct)+"%",pct);
-          }else if(event.status==="done"){
-            setModelProgress("Loaded "+(event.file||"model file"),100);
-          }else if(event.status){
-            setModelProgress("Model: "+event.status,10);
-          }
+      const progress_callback=(event)=>{
+        if(event.status==="progress"){
+          const pct=event.progress??0;
+          setModelProgress("Downloading "+(event.file||"model file")+" · "+Math.round(pct)+"%",pct);
+        }else if(event.status==="done"){
+          setModelProgress("Loaded "+(event.file||"model file"),100);
+        }else if(event.status){
+          setModelProgress("Model: "+event.status,10);
         }
-      });
+      };
+      if(navigator.gpu){
+        try{
+          setModelProgress("Trying WebGPU acceleration…",5);
+          localGenerator=await pipeline("text-generation",localModelName,{device:"webgpu",dtype:"q4",progress_callback});
+          localDevice="WebGPU";
+        }catch(gpuError){
+          console.warn("WebGPU unavailable for this model; retrying with CPU/WASM.",gpuError);
+          setModelProgress("WebGPU could not start. Switching to CPU mode…",5);
+          localGenerator=await pipeline("text-generation",localModelName,{device:"wasm",dtype:"q4",progress_callback});
+          localDevice="WebAssembly CPU";
+        }
+      }else{
+        setModelProgress("WebGPU is unavailable. Loading with CPU/WebAssembly…",5);
+        localGenerator=await pipeline("text-generation",localModelName,{device:"wasm",dtype:"q4",progress_callback});
+        localDevice="WebAssembly CPU";
+      }
       setModelProgress("Model ready. Your prompts now run locally on this device.",100);
       updateConnection();
       return localGenerator;
@@ -118,12 +127,11 @@ $("#chatForm").onsubmit=async event=>{
   try{
     const generator=await loadLocalModel();
     pending.textContent="Thinking locally…";
-    const messages=history.concat([{role:"user",content:prompt}]);
+    const messages=[{role:"system",content:"You are the ChatGPTOS local assistant. Give accurate, useful answers. If you are unsure, say so."},...history,{role:"user",content:prompt}];
     const result=await generator(messages,{
       max_new_tokens:512,
       temperature:0.7,
       do_sample:true,
-      return_full_text:false
     });
     const generated=result?.[0]?.generated_text;
     const answer=typeof generated==="string"
