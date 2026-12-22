@@ -93,13 +93,15 @@ npm run build:linux
 
 Build outputs are placed in `dist/`. Windows and Linux builds are best produced on their respective operating systems or matching CI runners. These are build commands, not required for browser localhost use.
 
-## Local AI setup
+## Local AI setup (no API key)
 
-Open **Settings** and select a provider preset or **Custom OpenAI-compatible API**. Enter the API base URL, API key (if required), and model ID. ChatGPTOS supports providers that expose the OpenAI-compatible `/chat/completions` endpoint. Not every provider API is compatible.
+Open **AI Assistant** and select **Download / load model**. ChatGPTOS uses the quantized **Qwen 2.5 0.5B Instruct** model through Transformers.js. Inference runs in your browser on your device using WebGPU when available, with automatic WebAssembly CPU fallback.
 
-API usage may cost money. The browser build stores credentials in local storage. Do not use this configuration on shared computers or publish API keys. For a public multi-user deployment, implement a secure backend and keep provider keys server-side.
-
-Some providers block direct browser/Electron renderer requests with CORS or other access policies. If a provider blocks requests, use a secure backend proxy rather than disabling browser security.
+- No API key, paid AI account, or hosted inference API is required.
+- The current quantized model file is about **786 MB**. Your browser may need additional storage for supporting model files.
+- The first download requires internet access. Model files are cached by the browser for later sessions; once cached, text generation can run offline.
+- Keep the ChatGPTOS tab open while loading or generating. Performance depends on available RAM and GPU support.
+- This is a real generative language model, not a collection of predefined responses.
 
 ## Offline behavior
 
