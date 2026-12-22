@@ -99,13 +99,13 @@ Open **AI Assistant** and select **Download / load model**. ChatGPTOS uses the q
 
 - No API key, paid AI account, or hosted inference API is required.
 - The current quantized model file is about **786 MB**. Your browser may need additional storage for supporting model files.
-- The first download requires internet access. Model files are cached by the browser for later sessions; once cached, text generation can run offline.
+- The first download requires internet access. Model files are cached by the browser for later sessions. After loading, text generation itself runs on-device; offline startup also depends on the browser having cached the Transformers.js runtime and its WebAssembly files.
 - Keep the ChatGPTOS tab open while loading or generating. Performance depends on available RAM and GPU support.
 - This is a real generative language model, not a collection of predefined responses.
 
 ## Offline behavior
 
-The service worker caches the app shell for repeat visits where supported. The first local model download requires an internet connection; after its files are cached, AI chat can run offline. Live Discover stories still require an internet connection. Notes and tasks are stored locally in the app/browser profile and are not automatically synced between devices.
+The service worker caches the app shell for repeat visits where supported. The first local model download requires an internet connection. Once loaded, prompts are processed on-device; offline startup also depends on the browser having cached the Transformers.js runtime and its WebAssembly files. Live Discover stories require an internet connection. Notes and tasks are stored locally in the app/browser profile and are not automatically synced between devices.
 
 ## Project files
 
