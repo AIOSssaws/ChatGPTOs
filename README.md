@@ -93,7 +93,7 @@ npm run build:linux
 
 Build outputs are placed in `dist/`. Windows and Linux builds are best produced on their respective operating systems or matching CI runners. These are build commands, not required for browser localhost use.
 
-## AI provider setup
+## Local AI setup
 
 Open **Settings** and select a provider preset or **Custom OpenAI-compatible API**. Enter the API base URL, API key (if required), and model ID. ChatGPTOS supports providers that expose the OpenAI-compatible `/chat/completions` endpoint. Not every provider API is compatible.
 
@@ -103,7 +103,7 @@ Some providers block direct browser/Electron renderer requests with CORS or othe
 
 ## Offline behavior
 
-The service worker caches the app shell for repeat visits where supported. AI chat and live Discover stories require an internet connection. Notes and tasks are stored locally in the app/browser profile and are not automatically synced between devices.
+The service worker caches the app shell for repeat visits where supported. The first local model download requires an internet connection; after its files are cached, AI chat can run offline. Live Discover stories still require an internet connection. Notes and tasks are stored locally in the app/browser profile and are not automatically synced between devices.
 
 ## Project files
 
