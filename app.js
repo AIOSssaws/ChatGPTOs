@@ -4,7 +4,7 @@ let notes=store.get("notes",[]),tasks=store.get("tasks",[]),history=[];
 notes=Array.isArray(notes)?notes.filter(n=>n&&typeof n.text==="string").map(n=>({...n,id:n.id??(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random())})):[];
 tasks=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t.text==="string").map(t=>({...t,id:t.id??(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random()),done:Boolean(t.done)})):[];
 const names={home:"Home",assistant:"AI Assistant",news:"Discover",browser:"Browser",notes:"Notes",tasks:"Tasks",settings:"Settings",local:"Run locally"};
-function show(view){$$(".view").forEach(v=>v.classList.add("hidden"));$("#"+view+"View").classList.remove("hidden");$$(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===view));$("#pageName").textContent=names[view];if(view==="news"&&!$("#newsList").dataset.loaded)loadNews();if(view==="browser")setTimeout(()=>$("#browserAddress").focus(),50);if(view==="settings")loadApiSettings();render()}
+function show(view){$$(".view").forEach(v=>v.classList.add("hidden"));$("#"+view+"View").classList.remove("hidden");$$(".nav").forEach(n=>n.classList.toggle("active",n.dataset.view===view));$("#pageName").textContent=names[view];if(view==="news"&&!$("#newsList").dataset.loaded)loadNews();if(view==="browser")setTimeout(()=>$("#browserAddress").focus(),50);if(view==="settings")loadLocalSettings();render()}
 $$("[data-view]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));$("#settingsShortcut").onclick=()=>show("settings");
 
 function render(){renderNotes();renderTasks();}
@@ -13,14 +13,132 @@ function renderTasks(){const el=$("#tasksList");el.innerHTML="";if(!tasks.length
 $("#noteForm").onsubmit=e=>{e.preventDefault();const v=$("#noteInput").value.trim();if(!v)return;notes.unshift({id:(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random()),text:v});store.set("notes",notes);$("#noteInput").value="";render()};
 $("#taskForm").onsubmit=e=>{e.preventDefault();const v=$("#taskInput").value.trim();if(!v)return;tasks.unshift({id:(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random()),text:v,done:false});store.set("tasks",tasks);$("#taskInput").value="";render()};
 function addMessage(role,text){const row=document.createElement("div");row.className="message "+role;const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;row.append(bubble);$("#chatMessages").append(row);$("#chatMessages").scrollTop=$("#chatMessages").scrollHeight;return bubble}
-const providerPresets={openai:{url:"https://api.openai.com/v1",model:"gpt-4.1-mini"},openrouter:{url:"https://openrouter.ai/api/v1",model:"openai/gpt-4o-mini"},groq:{url:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile"},together:{url:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo"},mistral:{url:"https://api.mistral.ai/v1",model:"mistral-small-latest"},ollama:{url:"http://localhost:11434/v1",model:"llama3.2"},custom:{url:"",model:""}};
-function loadApiSettings(){const p=store.get("provider","openai");$("#providerSelect").value=p;$("#apiBaseUrl").value=store.get("apiBaseUrl",providerPresets[p]?.url||"");$("#apiKey").value=store.get("apiKey","");$("#modelSelect").value=store.get("model",providerPresets[p]?.model||"");}
-$("#providerSelect").onchange=()=>{const p=$("#providerSelect").value;$("#apiBaseUrl").value=providerPresets[p].url;$("#modelSelect").value=providerPresets[p].model;};
-function updateConnection(){const key=store.get("apiKey","");const p=store.get("provider","openai");$("#connectionStatus").textContent=(key||p==="ollama")?"Provider: "+p+" · Configured":"Set provider details in Settings to connect"}updateConnection();
-$("#saveSettings").onclick=()=>{const key=$("#apiKey").value.trim(),provider=$("#providerSelect").value,base=$("#apiBaseUrl").value.trim().replace(/\/+$/,""),model=$("#modelSelect").value.trim();if(!base||!model){$("#settingsFeedback").textContent="Enter an API base URL and model ID.";return}if(provider!=="ollama"&&!key){$("#settingsFeedback").textContent="Enter the API key for this provider.";return}try{new URL(base)}catch{$("#settingsFeedback").textContent="Enter a valid API URL.";return}store.set("provider",provider);store.set("apiBaseUrl",base);store.set("apiKey",key);store.set("model",model);updateConnection();$("#settingsFeedback").textContent="Provider settings saved in this browser.";};
-$("#clearKey").onclick=()=>{try{localStorage.removeItem("chatgptos_apiKey");localStorage.removeItem("chatgptos_apiBaseUrl");$("#apiKey").value="";updateConnection();$("#settingsFeedback").textContent="API key removed from this browser."}catch(error){$("#settingsFeedback").textContent="Could not access browser storage: "+error.message}};
-loadApiSettings();
-$("#chatForm").onsubmit=async e=>{e.preventDefault();const input=$("#chatInput"),prompt=input.value.trim();if(!prompt)return;input.value="";addMessage("user",prompt);const key=store.get("apiKey",""),base=store.get("apiBaseUrl","https://api.openai.com/v1").replace(/\/+$/,"");if(!base){addMessage("assistant","Please configure an API provider in Settings first.");return}if(!key&&store.get("provider","openai")!=="ollama"){addMessage("assistant","Please add your provider API key in Settings first.");return}const pending=addMessage("assistant","Thinking…");const sendHistory=history.concat([{role:"user",content:prompt}]);try{const cleanBase=base.replace(/\/+$/,"");const endpoint=/\/chat\/completions$/i.test(cleanBase)?cleanBase:/\/v1$/i.test(cleanBase)?cleanBase+"/chat/completions":cleanBase+"/v1/chat/completions";const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json",...(key?{"Authorization":"Bearer "+key}:{})},body:JSON.stringify({model:store.get("model","gpt-4.1-mini"),messages:[{role:"system",content:"You are the helpful assistant inside ChatGPTOS. Be clear, practical, and friendly."},...sendHistory]})});const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{}}catch{throw new Error(raw||"The API returned an unreadable response.")}if(!response.ok)throw new Error(data.error?.message||data.message||"API request failed (HTTP "+response.status+").");const rawAnswer=data.choices?.[0]?.message?.content;const answer=Array.isArray(rawAnswer)?rawAnswer.map(part=>part.text||"").join("\n"):(rawAnswer||"No response received.");pending.textContent=answer;history=sendHistory.concat([{role:"assistant",content:answer}]).slice(-20)}catch(err){pending.textContent="Could not reach the AI service: "+err.message+" — check your API key, model, and connection."}};
+// Local, on-device language model. No API provider or hard-coded answer path.
+const LOCAL_MODEL_DEFAULT="onnx-community/Qwen2.5-0.5B-Instruct";
+let localGenerator=null;
+let localLoadPromise=null;
+let localModelName=store.get("localModel",LOCAL_MODEL_DEFAULT);
+let localDevice="unknown";
+function loadLocalSettings(){
+  const select=$("#localModelSelect");
+  if(select)select.value=localModelName;
+  updateConnection();
+}
+function updateConnection(){
+  const status=$("#connectionStatus");
+  if(!status)return;
+  status.textContent=localGenerator
+    ?"Model ready · "+localDevice+" · running on this device"
+    :localLoadPromise?"Downloading / loading local model…"
+    :"Model not loaded · select Download / load model";
+}
+function setModelProgress(message,percent){
+  const label=$("#modelProgressText"),bar=$("#modelProgressBar");
+  if(label)label.textContent=message;
+  if(bar&&Number.isFinite(percent))bar.style.width=Math.max(0,Math.min(100,percent))+"%";
+  const feedback=$("#settingsFeedback");
+  if(feedback)feedback.textContent=message;
+}
+async function loadLocalModel(){
+  if(localGenerator)return localGenerator;
+  if(localLoadPromise)return localLoadPromise;
+  const button=$("#loadLocalModel");
+  if(button)button.disabled=true;
+  localModelName=$("#localModelSelect")?.value||LOCAL_MODEL_DEFAULT;
+  store.set("localModel",localModelName);
+  localLoadPromise=(async()=>{
+    try{
+      setModelProgress("Loading the local AI runtime…",2);
+      const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2");
+      env.allowLocalModels=false;
+      env.useBrowserCache=true;
+      const device=navigator.gpu?"webgpu":"wasm";
+      localDevice=device==="webgpu"?"WebGPU":"WebAssembly CPU";
+      setModelProgress("Preparing "+localDevice+" runtime and downloading model files if needed…",5);
+      localGenerator=await pipeline("text-generation",localModelName,{
+        device,
+        dtype:"q4",
+        progress_callback:(event)=>{
+          if(event.status==="progress"){
+            const pct=event.progress??0;
+            setModelProgress("Downloading "+(event.file||"model file")+" · "+Math.round(pct)+"%",pct);
+          }else if(event.status==="done"){
+            setModelProgress("Loaded "+(event.file||"model file"),100);
+          }else if(event.status){
+            setModelProgress("Model: "+event.status,10);
+          }
+        }
+      });
+      setModelProgress("Model ready. Your prompts now run locally on this device.",100);
+      updateConnection();
+      return localGenerator;
+    }catch(error){
+      localGenerator=null;
+      localDevice="unknown";
+      setModelProgress("Could not load model: "+error.message,0);
+      throw error;
+    }finally{
+      localLoadPromise=null;
+      if(button)button.disabled=false;
+      updateConnection();
+    }
+  })();
+  return localLoadPromise;
+}
+$("#loadLocalModel").onclick=async()=>{
+  try{await loadLocalModel();}
+  catch(error){console.error("Local model load failed",error);}
+};
+$("#unloadLocalModel").onclick=()=>{
+  if(localGenerator){
+    try{localGenerator.dispose?.()}catch(error){console.warn(error)}
+  }
+  localGenerator=null;
+  updateConnection();
+  setModelProgress("Model unloaded from memory. Cached model files remain on this device.",0);
+};
+$("#localModelSelect").onchange=()=>{
+  const next=$("#localModelSelect").value;
+  if(next!==localModelName&&localGenerator){
+    try{localGenerator.dispose?.()}catch(error){console.warn(error)}
+    localGenerator=null;
+  }
+  localModelName=next;
+  store.set("localModel",next);
+  updateConnection();
+};
+loadLocalSettings();
+$("#chatForm").onsubmit=async event=>{
+  event.preventDefault();
+  const input=$("#chatInput"),prompt=input.value.trim();
+  if(!prompt)return;
+  input.value="";
+  addMessage("user",prompt);
+  const pending=addMessage("assistant","Loading the on-device model…");
+  try{
+    const generator=await loadLocalModel();
+    pending.textContent="Thinking locally…";
+    const messages=history.concat([{role:"user",content:prompt}]);
+    const result=await generator(messages,{
+      max_new_tokens:512,
+      temperature:0.7,
+      do_sample:true,
+      return_full_text:false
+    });
+    const generated=result?.[0]?.generated_text;
+    const answer=typeof generated==="string"
+      ?generated
+      :Array.isArray(generated)
+        ?generated.filter(item=>item.role==="assistant").at(-1)?.content||""
+        :"";
+    if(!answer.trim())throw new Error("The model returned an empty result. Try a different prompt.");
+    pending.textContent=answer.trim();
+    history=messages.concat([{role:"assistant",content:answer.trim()}]).slice(-16);
+  }catch(error){
+    pending.textContent="Local AI error: "+error.message;
+    console.error("Local inference failed",error);
+  }
+};
 async function loadNews(){const el=$("#newsList");el.innerHTML='<div class="empty">Loading stories…</div>';try{const r=await fetch("https://hacker-news.firebaseio.com/v0/topstories.json");if(!r.ok)throw Error("Feed unavailable");const ids=(await r.json()).slice(0,12);const results=await Promise.allSettled(ids.map(id=>fetch("https://hacker-news.firebaseio.com/v0/item/"+id+".json").then(x=>{if(!x.ok)throw Error("Story unavailable");return x.json()})));const items=results.filter(result=>result.status==="fulfilled").map(result=>result.value);el.innerHTML="";items.filter(x=>x&&x.title&&x.url).forEach((x,i)=>{const row=document.createElement("div");row.className="news-item";const num=document.createElement("span");num.className="news-number";num.textContent=String(i+1).padStart(2,"0");const wrap=document.createElement("div");const a=document.createElement("a");a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x.title;const meta=document.createElement("div");meta.className="news-meta";meta.textContent=(x.score||0)+" points · "+(x.descendants||0)+" comments";wrap.append(a,meta);row.append(num,wrap);el.append(row)});$("#newsList").dataset.loaded="yes"}catch(e){el.innerHTML='<div class="empty">Could not load stories. Check your connection and try again.</div>'}}
 $("#refreshNews").onclick=()=>{delete $("#newsList").dataset.loaded;loadNews()};
 render();
